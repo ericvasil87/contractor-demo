@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#273240">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ContractorAI">
+<script src="gate.js"></script>
+<title>ContractorAI — Vision Preview</title>
+<style>
+  /* Built-for-contractors: light workbench canvas, one safety-orange accent, steel neutrals, blueprint-grid header, sturdy type. */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+  :root{
+    --steel:#273240; --steel-2:#323f4e;
+    --orange:#E4641B; --orange-dk:#BF4F12; --orange-s:#FCEEE4;
+    --canvas:#F3F1ED; --surface:#FFFFFF; --surface-2:#FAF8F4;
+    --text:#232A31; --text2:#5B6671; --text3:#959DA6;
+    --border:#E6E2DB; --border-2:#D9D4CB; --hairline:#EDEAE3;
+    --green:#3C7A42; --green-s:#E9F1E6;
+    --amber:#A9741B; --amber-s:#F6EDD8;
+    --info:#2F5A78; --info-s:#E7EEF3;
+    --red:#C0452F; --red-s:#F7E9E5;
+    --num:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter','DM Sans',system-ui,sans-serif;
+    --shadow-sm:0 1px 2px rgba(39,50,64,.05);
+    --shadow:0 6px 18px -6px rgba(39,50,64,.14);
+    --r:12px;
+    --grid:rgba(39,50,64,.05);
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:var(--canvas);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.5;letter-spacing:-.01em}
+
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--steel);z-index:60}
+  .topbar{background:var(--steel);position:sticky;top:env(safe-area-inset-top,0px);z-index:50;
+    background-image:linear-gradient(var(--steel),var(--steel)),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,20px 20px,20px 20px}
+  .topbar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+  .tb-brand{display:flex;align-items:center;gap:9px;font-family:var(--num);font-weight:700;font-size:16px;color:#fff;letter-spacing:-.3px;padding:13px 0;margin-right:8px;flex-shrink:0}
+  .tb-brand .mark{width:21px;height:21px;border-radius:5px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tb-brand .mark svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .tb-brand span{color:var(--orange)}
+  .tb-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .tb-nav::-webkit-scrollbar{display:none}
+  .tab{display:flex;align-items:center;gap:8px;padding:9px 13px;font-size:13px;font-weight:550;color:rgba(255,255,255,.62);background:none;border:none;cursor:pointer;font-family:var(--body);border-radius:8px;transition:color .15s,background .15s;white-space:nowrap;margin:8px 0}
+  .tab .ic{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+  .tab:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .tab.on{color:#fff;background:rgba(255,255,255,.12);font-weight:650}
+  .tab.on .ic{opacity:1;stroke:var(--orange)}
+  .tb-back{flex-shrink:0;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7);text-decoration:none;padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);white-space:nowrap;margin-left:6px}
+  .tb-back:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .tb-user{margin-left:6px;flex-shrink:0;width:30px;height:30px;border-radius:8px;background:var(--orange);color:#fff;font-family:var(--num);font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center}
+
+  .main{min-width:0}
+  .content{flex:1}
+
+  .view{display:none;padding:20px max(20px,env(safe-area-inset-left,0px)) 48px max(20px,env(safe-area-inset-right,0px));max-width:860px;margin:0 auto;width:100%}
+  .view.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .demo-note{font-size:11px;color:var(--orange-dk);text-align:center;padding:10px;letter-spacing:.2px;font-weight:600;background:var(--orange-s)}
+
+  .stage-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;padding-bottom:2px}
+  .stage-tabs::-webkit-scrollbar{display:none}
+  .st{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;font-size:12.5px;font-weight:600;color:var(--text2);background:var(--surface);border:1px solid var(--border-2);border-radius:9px;cursor:pointer;font-family:var(--body);transition:all .15s;white-space:nowrap}
+  .st .sdot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+  .st .scount{font-family:var(--num);font-size:11px;font-weight:600;color:var(--text3)}
+  .st:hover{border-color:var(--text3)}
+  .st.on{background:var(--steel);border-color:var(--steel);color:#fff}
+  .st.on .scount{color:rgba(255,255,255,.7)}
+  .stage.hide{display:none}
+
+  @media(max-width:600px){
+    .tb-brand span{display:none}
+    .tb-brand{margin-right:4px}
+  }
+
+  h2.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);margin:4px 0 12px}
+
+  .stage{margin-bottom:22px}
+  .stage-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:0 2px}
+  .stage-hd .dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .stage-hd h3{font-size:12.5px;font-weight:700;letter-spacing:-.1px}
+  .stage-hd .ct{font-family:var(--num);font-size:11px;color:var(--text2);font-weight:600;background:var(--surface);padding:1px 7px;border-radius:5px;border:1px solid var(--border-2)}
+  .stage-hd .sum{margin-left:auto;font-family:var(--num);font-size:12.5px;font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums}
+  .d-lead{background:#AEB4BB} .d-quote{background:var(--info)} .d-won{background:var(--orange)}
+  .d-prog{background:var(--amber)} .d-done{background:var(--green)}
+
+  .jcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:7px;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .14s,box-shadow .2s,border-color .2s;position:relative;border-left:3px solid var(--border-2)}
+  .jcard:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+  .jcard.e-lead{border-left-color:#AEB4BB} .jcard.e-quote{border-left-color:var(--info)} .jcard.e-won{border-left-color:var(--orange)}
+  .jcard.e-prog{border-left-color:var(--amber)} .jcard.e-done{border-left-color:var(--green)}
+  .jcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .jcard .client{font-size:14.5px;font-weight:700;letter-spacing:-.2px}
+  .jcard .amt{font-family:var(--num);font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .jcard .meta{font-size:11.5px;color:var(--text3);margin-top:3px;font-weight:450}
+  .jcard .foot{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .chip{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:5px;letter-spacing:.1px;display:inline-flex;align-items:center;gap:5px}
+  .chip::before{content:"";width:5px;height:5px;border-radius:1px;background:currentColor;opacity:.8}
+  .c-trade{background:var(--amber-s);color:var(--amber)}
+  .c-blue{background:var(--info-s);color:var(--info)}
+  .c-green{background:var(--green-s);color:var(--green)}
+  .c-gold{background:var(--orange-s);color:var(--orange-dk)}
+  .c-gray{background:var(--surface-2);color:var(--text2);border:1px solid var(--border-2)}
+  .c-gray::before{display:none}
+  .nextup{margin-left:auto;font-size:11px;color:var(--text3);font-weight:500;display:flex;align-items:center;gap:5px}
+  .nextup b{color:var(--orange-dk);font-weight:650}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:24px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 13px;box-shadow:var(--shadow-sm)}
+  .tile .v{font-family:var(--num);font-size:20px;font-weight:600;color:var(--text);line-height:1;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .tile .l{font-size:9.5px;color:var(--text3);margin-top:7px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .tile.key{background:var(--steel);border-color:var(--steel);position:relative;overflow:hidden}
+  .tile.key::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px;opacity:.6}
+  .tile.key .v{color:#fff;position:relative} .tile.key .l{color:rgba(255,255,255,.55);position:relative}
+  @media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+
+  .client-hd{background:var(--steel);border-radius:14px;padding:20px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+  .client-hd::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;opacity:.7}
+  .client-hd>*{position:relative}
+  .client-hd .nm{font-family:var(--num);font-size:20px;font-weight:650;letter-spacing:-.4px}
+  .client-hd .sub{font-size:12.5px;color:rgba(255,255,255,.6);margin-top:4px}
+  .client-hd .row{display:flex;gap:22px;margin-top:18px}
+  .client-hd .row .v{font-family:var(--num);font-size:16px;font-weight:600;color:var(--orange);font-variant-numeric:tabular-nums}
+  .client-hd .row .k{font-size:9.5px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:17px;margin-bottom:11px;box-shadow:var(--shadow-sm)}
+  .panel h4{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--hairline)}
+
+  .life{display:flex;gap:3px;margin-bottom:4px}
+  .life .step{flex:1;text-align:center}
+  .life .step .bar{height:5px;background:var(--border-2);border-radius:2px}
+  .life .step.done .bar{background:var(--green)}
+  .life .step.now .bar{background:var(--orange);box-shadow:0 0 0 3px var(--orange-s)}
+  .life .step .lb{font-size:9px;color:var(--text3);margin-top:7px;font-weight:550}
+  .life .step.done .lb{color:var(--green)} .life .step.now .lb{color:var(--orange-dk);font-weight:700}
+
+  .tl{position:relative}
+  .tl-item{display:flex;gap:12px;padding-bottom:17px;position:relative}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-dot{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:1;font-weight:600}
+  .tl-done{background:var(--green-s);color:var(--green)} .tl-now{background:var(--orange-s);color:var(--orange-dk)} .tl-next{background:var(--surface-2);color:var(--text3);border:1px solid var(--border-2)}
+  .tl-item:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:28px;bottom:-3px;width:1.5px;background:var(--border-2)}
+  .tl-body{padding-top:2px}
+  .tl-body .t{font-size:13px;font-weight:600;letter-spacing:-.1px}
+  .tl-body .d{font-size:11.5px;color:var(--text3);margin-top:2px}
+  .tl-body .amt{font-family:var(--num);font-weight:600;color:var(--text2);font-size:12px}
+
+  .cmt{display:flex;gap:10px;margin-bottom:14px}
+  .av{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:10.5px;font-weight:700;color:#fff}
+  .cmt-b{flex:1;min-width:0}
+  .cmt-b .who{font-size:12.5px;font-weight:650}
+  .cmt-b .who span{font-size:10.5px;color:var(--text3);font-weight:450;margin-left:6px}
+  .cmt-b .msg{font-size:13px;color:var(--text2);margin-top:3px;line-height:1.55}
+  .cmt-in{display:flex;gap:8px;margin-top:4px}
+  .cmt-in input{flex:1;font-family:var(--body);font-size:13px;padding:11px 13px;border:1px solid var(--border-2);border-radius:10px;background:var(--surface-2);color:var(--text);outline:none;transition:border-color .15s}
+  .cmt-in input:focus{border-color:var(--orange)}
+  .cmt-in button{background:var(--steel);color:#fff;border:none;border-radius:10px;width:42px;font-size:15px;cursor:pointer}
+  .thread-tabs{display:inline-flex;gap:2px;margin-bottom:16px;background:var(--surface-2);padding:3px;border-radius:9px;border:1px solid var(--border-2)}
+  .thread-tab{font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:6px;border:none;background:none;color:var(--text2);cursor:pointer;transition:all .15s}
+  .thread-tab.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+  .lock{font-size:10.5px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:6px;font-weight:500}
+
+  .back{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text2);font-weight:550;cursor:pointer;margin-bottom:14px;background:none;border:none;font-family:var(--body);padding:0}
+
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .dow{font-size:9px;color:var(--text3);text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding-bottom:2px}
+  .cal .cell{aspect-ratio:1;border-radius:9px;background:var(--surface-2);border:1px solid var(--hairline);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--num);font-size:12px;font-weight:600;color:var(--text2)}
+  .cal .cell.has{background:var(--orange-s);color:var(--orange-dk);border-color:transparent}
+  .cal .cell .pips{display:flex;gap:2px;margin-top:3px}
+  .cal .cell .pip{width:4px;height:4px;border-radius:1px}
+  .assign{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hairline)}
+  .assign:last-child{border:none;padding-bottom:0}
+  .assign .d{font-family:var(--num);font-weight:600;font-size:12.5px;width:48px;color:var(--text2);flex-shrink:0}
+  .assign .j{flex:1;min-width:0}
+  .assign .j .t{font-size:13px;font-weight:600;letter-spacing:-.1px}
+  .assign .j .c{font-size:11px;color:var(--text3);margin-top:1px}
+  .crew{display:flex}
+  .crew .av{margin-left:-7px;border:2px solid var(--surface);width:26px;height:26px;border-radius:50%}
+  .crew .av:first-child{margin:0}
+
+  .watch{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:var(--r);padding:16px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+  .watch-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .watch-hd .wi{width:22px;height:22px;border-radius:6px;background:var(--orange-s);color:var(--orange-dk);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .watch-hd h3{font-size:13px;font-weight:700;letter-spacing:-.1px}
+  .watch-hd .wsum{margin-left:auto;font-family:var(--num);font-size:12.5px;font-weight:600;color:var(--orange-dk)}
+  .flag{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid var(--hairline)}
+  .flag .fa{font-family:var(--num);font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;flex-shrink:0;width:64px}
+  .flag .fb{flex:1;min-width:0}
+  .flag .ft{font-size:12.5px;font-weight:600;letter-spacing:-.1px}
+  .flag .fd{font-size:11.5px;color:var(--text3);margin-top:2px;line-height:1.5}
+  .flag .fx{align-self:center;flex-shrink:0;font-size:11px;font-weight:650;color:var(--orange-dk);background:var(--orange-s);border:none;border-radius:7px;padding:6px 11px;cursor:pointer;font-family:var(--body);white-space:nowrap}
+
+  .mat-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .mat-search{flex:1;font-family:var(--body);font-size:13px;padding:10px 13px;border:1px solid var(--border-2);border-radius:9px;background:var(--surface);color:var(--text);outline:none}
+  .mat-search:focus{border-color:var(--orange)}
+  .mat-btn{font-size:12.5px;font-weight:600;color:#fff;background:var(--steel);border:none;border-radius:9px;padding:10px 14px;cursor:pointer;font-family:var(--body);white-space:nowrap}
+  .mtable{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+  .mrow{display:grid;grid-template-columns:1fr 78px 84px 96px;gap:10px;align-items:center;padding:12px 15px;border-bottom:1px solid var(--hairline)}
+  .mrow:last-child{border-bottom:none}
+  .mrow.head{background:var(--surface-2);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:9px 15px}
+  .mcat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);padding:16px 15px 7px;background:var(--surface-2);border-bottom:1px solid var(--hairline)}
+  .mname{font-size:13px;font-weight:600;letter-spacing:-.1px;min-width:0}
+  .munit{font-size:11.5px;color:var(--text2);font-variant-numeric:tabular-nums}
+  .mprice{font-family:var(--num);font-size:13.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pedit{display:inline-flex;align-items:center;gap:1px;border:1.5px solid var(--border-2);border-radius:7px;padding:3px 8px;cursor:text;transition:border-color .15s,background .15s;background:var(--surface)}
+  .pedit:hover{border-color:var(--orange);background:var(--orange-s)}
+  .pedit .ps{color:var(--text3);font-weight:600}
+  .pedit .pv{min-width:30px;outline:none;font-family:var(--num);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .pedit.editing{border-color:var(--orange);background:var(--surface);box-shadow:0 0 0 3px var(--orange-s)}
+  .pedit .pen{width:11px;height:11px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:3px;opacity:0;transition:opacity .15s}
+  .pedit:hover .pen{opacity:.7}
+  .psaved{font-size:9px;font-weight:700;color:var(--green);background:var(--green-s);border-radius:4px;padding:2px 6px;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap}
+  .mhint{font-size:11.5px;color:var(--text2);background:var(--orange-s);border:1px solid var(--border-2);border-left:3px solid var(--orange);border-radius:9px;padding:10px 13px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .mhint b{color:var(--orange-dk);font-weight:650}
+  .mdate{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;justify-content:flex-end;text-align:right}
+  .mflag{font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:4px;letter-spacing:.2px;flex-shrink:0;white-space:nowrap;text-transform:uppercase}
+  .mflag.up{background:var(--red-s);color:var(--red)}
+  .mflag.stale{background:var(--amber-s);color:var(--amber)}
+  @media(max-width:600px){
+    .mrow{grid-template-columns:1fr 70px 88px;gap:8px}
+    .mrow .munit{display:none} .mrow.head .munit{display:none}
+    .mdate{font-size:10px}
+  }
+
+  .foot-note{text-align:center;font-size:11px;color:var(--text3);padding:22px 8px 0;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>Contractor<span>AI</span></div>
+    <nav class="tb-nav">
+      <button class="tab on" data-v="pipeline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h7v5H3zM14 5h7v9h-7zM3 14h7v5H3zM14 18h7v1h-7z"/></svg>Pipeline</button>
+      <button class="tab" data-v="job"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Job</button>
+      <button class="tab" data-v="schedule"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>Schedule</button>
+      <button class="tab" data-v="materials"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Materials</button>
+      <button class="tab" data-v="clients"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M4 20c0-3 2.5-5 5-5s5 2 5 5M16 11a3 3 0 100-6M20 20c0-2.2-1.3-4-3.5-4.6"/></svg>Clients</button>
+    </nav>
+    <a class="tb-back" href="index.html">&larr; Back to app</a>
+    <div class="tb-user">EV</div>
+  </div>
+</header>
+
+<div class="main">
+    <div class="demo-note">Vision preview &mdash; a look at where ContractorAI is headed (sample data, not yet live)</div>
+    <div class="content">
+
+<div class="view on" id="pipeline">
+  <div class="tiles">
+    <div class="tile"><div class="v">11</div><div class="l">Active</div></div>
+    <div class="tile key"><div class="v">$486k</div><div class="l">Pipeline</div></div>
+    <div class="tile"><div class="v">$92k</div><div class="l">Won MTD</div></div>
+    <div class="tile"><div class="v">38%</div><div class="l">Win rate</div></div>
+  </div>
+
+  <div class="stage-tabs">
+    <button class="st on" data-stage="all">All <span class="scount">11</span></button>
+    <button class="st" data-stage="lead"><span class="sdot d-lead"></span>Leads <span class="scount">2</span></button>
+    <button class="st" data-stage="quote"><span class="sdot d-quote"></span>Quoted <span class="scount">3</span></button>
+    <button class="st" data-stage="won"><span class="sdot d-won"></span>Won <span class="scount">2</span></button>
+    <button class="st" data-stage="prog"><span class="sdot d-prog"></span>In Progress <span class="scount">3</span></button>
+    <button class="st" data-stage="done"><span class="sdot d-done"></span>Complete <span class="scount">1</span></button>
+  </div>
+
+  <div class="stage" data-stage="lead">
+    <div class="stage-hd"><span class="dot d-lead"></span><h3>Leads</h3><span class="ct">2</span><span class="sum">$61k</span></div>
+    <div class="jcard e-lead" data-job>
+      <div class="jcard-top"><div><div class="client">Novak Deck &amp; Patio</div><div class="meta">Site visit requested &middot; Old Bridge</div></div><div class="amt">~$33k</div></div>
+      <div class="foot"><span class="chip c-trade">Mason</span><span class="nextup">Next: <b>Schedule walk-through</b></span></div>
+    </div>
+    <div class="jcard e-lead" data-job>
+      <div class="jcard-top"><div><div class="client">Riverside Dental</div><div class="meta">Called in &middot; Edison</div></div><div class="amt">~$28k</div></div>
+      <div class="foot"><span class="chip c-blue">Commercial</span><span class="nextup">Next: <b>Qualify budget</b></span></div>
+    </div>
+  </div>
+
+  <div class="stage" data-stage="quote">
+    <div class="stage-hd"><span class="dot d-quote"></span><h3>Quoted</h3><span class="ct">3</span><span class="sum">$147k</span></div>
+    <div class="jcard e-quote" data-job>
+      <div class="jcard-top"><div><div class="client">Johnson Residence</div><div class="meta">Sent Nov 14 &middot; Sayreville</div></div><div class="amt">$18,500</div></div>
+      <div class="foot"><span class="chip c-trade">Mason</span><span class="chip c-gold">Follow up in 2d</span><span class="nextup">Next: <b>Follow-up call</b></span></div>
+    </div>
+    <div class="jcard e-quote" data-job>
+      <div class="jcard-top"><div><div class="client">Apex Realty &mdash; Suite 200</div><div class="meta">Sent Nov 11 &middot; Morristown</div></div><div class="amt">$96,400</div></div>
+      <div class="foot"><span class="chip c-blue">Commercial</span><span class="nextup">Next: <b>Client reviewing</b></span></div>
+    </div>
+    <div class="jcard e-quote" data-job>
+      <div class="jcard-top"><div><div class="client">Garcia Kitchen</div><div class="meta">Sent Nov 8 &middot; Cranbury</div></div><div class="amt">$32,100</div></div>
+      <div class="foot"><span class="chip c-green">Residential</span><span class="chip c-gold">Follow up today</span></div>
+    </div>
+  </div>
+
+  <div class="stage" data-stage="won">
+    <div class="stage-hd"><span class="dot d-won"></span><h3>Won &middot; Scheduled</h3><span class="ct">2</span><span class="sum">$71k</span></div>
+    <div class="jcard e-won" data-job>
+      <div class="jcard-top"><div><div class="client">Summit Office Park</div><div class="meta">Starts Dec 2 &middot; Morristown</div></div><div class="amt">$143,000</div></div>
+      <div class="foot"><span class="chip c-blue">Commercial</span><span class="chip c-gold">Deposit paid</span><span class="nextup">Next: <b>Mobilize crew</b></span></div>
+    </div>
+  </div>
+
+  <div class="stage" data-stage="prog">
+    <div class="stage-hd"><span class="dot d-prog"></span><h3>In Progress</h3><span class="ct">3</span><span class="sum">$118k</span></div>
+    <div class="jcard e-prog" data-job>
+      <div class="jcard-top"><div><div class="client">Lakeview Retaining Wall</div><div class="meta">Day 4 of 9 &middot; Cranbury</div></div><div class="amt">$27,800</div></div>
+      <div class="foot"><span class="chip c-trade">Mason</span><span class="chip c-gray">1 change order</span><span class="nextup">Next: <b>Progress invoice</b></span></div>
+    </div>
+  </div>
+
+  <div class="stage" data-stage="done">
+    <div class="stage-hd"><span class="dot d-done"></span><h3>Complete &middot; Invoiced</h3><span class="ct">1</span><span class="sum">$41k</span></div>
+    <div class="jcard e-done" data-job>
+      <div class="jcard-top"><div><div class="client">Patel Bathroom Remodel</div><div class="meta">Finished Nov 6 &middot; Edison</div></div><div class="amt">$41,200</div></div>
+      <div class="foot"><span class="chip c-green">Residential</span><span class="chip c-gold">Awaiting final payment</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="job">
+  <button class="back" data-v="pipeline">&larr; Pipeline</button>
+  <div class="client-hd">
+    <div class="nm">Summit Office Park</div>
+    <div class="sub">Tenant Fit-Out &middot; 4,200 sq ft &middot; Morristown, NJ</div>
+    <div class="row">
+      <div><div class="v">$143,000</div><div class="k">Contract</div></div>
+      <div><div class="v">$35,750</div><div class="k">Deposit paid</div></div>
+      <div><div class="v">18%</div><div class="k">Margin</div></div>
+      <div><div class="v">Dec 2</div><div class="k">Start</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h4>Project lifecycle</h4>
+    <div class="life">
+      <div class="step done"><div class="bar"></div><div class="lb">Lead</div></div>
+      <div class="step done"><div class="bar"></div><div class="lb">Quoted</div></div>
+      <div class="step done"><div class="bar"></div><div class="lb">Won</div></div>
+      <div class="step now"><div class="bar"></div><div class="lb">Scheduled</div></div>
+      <div class="step"><div class="bar"></div><div class="lb">Building</div></div>
+      <div class="step"><div class="bar"></div><div class="lb">Invoiced</div></div>
+      <div class="step"><div class="bar"></div><div class="lb">Paid</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h4>Activity</h4>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-dot tl-done">&#10003;</div><div class="tl-body"><div class="t">Deposit received</div><div class="d">Nov 18 &middot; <span class="amt">$35,750</span> via Pay Now link</div></div></div>
+      <div class="tl-item"><div class="tl-dot tl-done">&#10003;</div><div class="tl-body"><div class="t">Contract accepted</div><div class="d">Nov 17 &middot; signed by Dana Reed, Apex Realty</div></div></div>
+      <div class="tl-item"><div class="tl-dot tl-now">&#9719;</div><div class="tl-body"><div class="t">Crew scheduled &mdash; mobilize Dec 2</div><div class="d">3-person crew &middot; 4 week duration</div></div></div>
+      <div class="tl-item"><div class="tl-dot tl-next">&#9675;</div><div class="tl-body"><div class="t">Progress invoice #1</div><div class="d">Due at rough-in &middot; <span class="amt">$53,625</span></div></div></div>
+      <div class="tl-item"><div class="tl-dot tl-next">&#9675;</div><div class="tl-body"><div class="t">Final walkthrough &amp; punch list</div><div class="d">Est. Dec 30</div></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h4>Discussion</h4>
+    <div class="thread-tabs">
+      <button class="thread-tab on" data-th="int">Internal</button>
+      <button class="thread-tab" data-th="cli">Client</button>
+    </div>
+    <div id="th-int">
+      <div class="lock">&#128274; Private &mdash; your team only</div>
+      <div class="cmt"><div class="av" style="background:#BF4F12">EV</div><div class="cmt-b"><div class="who">Eric V <span>&middot; 2d ago</span></div><div class="msg">Deposit cleared. Let's lock the Dec 2 start with Mike's crew.</div></div></div>
+      <div class="cmt"><div class="av" style="background:#2F5A78">MR</div><div class="cmt-b"><div class="who">Mike R <span>&middot; 1d ago</span></div><div class="msg">Crew's confirmed. Need the sprinkler sub booked for week 2.</div></div></div>
+      <div class="cmt-in"><input placeholder="Message your team&hellip;"><button>&uarr;</button></div>
+    </div>
+    <div id="th-cli" hidden>
+      <div class="lock">&#128065; Shared with Dana Reed (client)</div>
+      <div class="cmt"><div class="av" style="background:#3C7A42">DR</div><div class="cmt-b"><div class="who">Dana Reed <span>&middot; 3d ago</span></div><div class="msg">Can we keep the north entrance accessible during the build?</div></div></div>
+      <div class="cmt"><div class="av" style="background:#BF4F12">EV</div><div class="cmt-b"><div class="who">Eric V <span>&middot; 3d ago</span></div><div class="msg">Absolutely &mdash; we'll stage from the rear and keep the north entrance clear the whole time.</div></div></div>
+      <div class="cmt-in"><input placeholder="Message the client&hellip;"><button>&uarr;</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="schedule">
+  <h2 class="sec">This week</h2>
+  <div class="panel" style="padding:14px">
+    <div class="cal">
+      <div class="dow">M</div><div class="dow">T</div><div class="dow">W</div><div class="dow">T</div><div class="dow">F</div><div class="dow">S</div><div class="dow">S</div>
+      <div class="cell has">17<div class="pips"><span class="pip" style="background:var(--amber)"></span></div></div>
+      <div class="cell has">18<div class="pips"><span class="pip" style="background:var(--amber)"></span></div></div>
+      <div class="cell has">19<div class="pips"><span class="pip" style="background:var(--amber)"></span><span class="pip" style="background:var(--green)"></span></div></div>
+      <div class="cell has">20<div class="pips"><span class="pip" style="background:var(--amber)"></span></div></div>
+      <div class="cell">21</div>
+      <div class="cell">22</div>
+      <div class="cell">23</div>
+    </div>
+  </div>
+
+  <h2 class="sec">Crew assignments</h2>
+  <div class="panel">
+    <div class="assign"><div class="d">Today</div><div class="j"><div class="t">Lakeview Retaining Wall</div><div class="c">Day 4 &middot; backfill &amp; drainage</div></div><div class="crew"><div class="av" style="background:#2F5A78">MR</div><div class="av" style="background:#BF4F12">TS</div></div></div>
+    <div class="assign"><div class="d">Thu</div><div class="j"><div class="t">Garcia Kitchen &mdash; measure</div><div class="c">Final measurements before order</div></div><div class="crew"><div class="av" style="background:#BF4F12">EV</div></div></div>
+    <div class="assign"><div class="d">Dec 2</div><div class="j"><div class="t">Summit Office Park &mdash; mobilize</div><div class="c">Tenant fit-out kickoff</div></div><div class="crew"><div class="av" style="background:#2F5A78">MR</div><div class="av" style="background:#BF4F12">TS</div><div class="av" style="background:#3C7A42">JL</div></div></div>
+  </div>
+</div>
+
+<div class="view" id="materials">
+  <div class="watch">
+    <div class="watch-hd"><span class="wi">&#9888;</span><h3>Margin watch</h3><span class="wsum">3 flags &middot; $11,400</span></div>
+    <div class="flag">
+      <div class="fa">$4,200</div>
+      <div class="fb"><div class="ft">Unbilled change order</div><div class="fd">Lakeview Retaining Wall has an approved change order that hasn't been invoiced.</div></div>
+      <button class="fx">Invoice it</button>
+    </div>
+    <div class="flag">
+      <div class="fa">+$3,100</div>
+      <div class="fb"><div class="ft">Mason bids may be underpriced</div><div class="fd">Your mason jobs average 19% margin vs 25% on residential. Raising to target adds ~$3,100 across open mason quotes.</div></div>
+      <button class="fx">Review</button>
+    </div>
+    <div class="flag">
+      <div class="fa">$4,100</div>
+      <div class="fb"><div class="ft">Stale material prices</div><div class="fd">Lumber and concrete prices were last updated 8 months ago. Market has moved &mdash; your estimates may be low.</div></div>
+      <button class="fx">Update</button>
+    </div>
+  </div>
+
+  <div class="mhint"><span>&#9998;</span><div>Tap any price to change it &mdash; that's the whole update. Or <b>import a supplier list</b> to refresh them all at once.</div></div>
+
+  <div class="mat-bar">
+    <input class="mat-search" placeholder="Search your materials&hellip;">
+    <button class="mat-btn">&#8681; Import list</button>
+  </div>
+
+  <div class="mtable">
+    <div class="mrow head"><div>Material</div><div class="munit">Unit</div><div>Your price &mdash; tap to edit</div><div style="text-align:right">Updated</div></div>
+
+    <div class="mcat">Masonry</div>
+    <div class="mrow"><div class="mname">Concrete Pavers (4&times;8)</div><div class="munit">per unit</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>0.68</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Nov 2</div></div>
+    <div class="mrow"><div class="mname">Retaining Wall Block</div><div class="munit">per unit</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>4.25</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Nov 2</div></div>
+    <div class="mrow"><div class="mname">Type S Mortar</div><div class="munit">per bag</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>13.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mflag up">up</span></div><div class="mdate">Nov 20</div></div>
+    <div class="mrow"><div class="mname">Polymeric Sand</div><div class="munit">per bag</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>32.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Nov 2</div></div>
+
+    <div class="mcat">Lumber &amp; framing</div>
+    <div class="mrow"><div class="mname">2&times;4 Framing Lumber</div><div class="munit">per board</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>6.40</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mflag stale">stale</span></div><div class="mdate">Apr 3</div></div>
+    <div class="mrow"><div class="mname">Pressure-Treated 2&times;6</div><div class="munit">per board</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>11.80</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mflag stale">stale</span></div><div class="mdate">Apr 3</div></div>
+    <div class="mrow"><div class="mname">&frac34;&quot; Plywood Sheet</div><div class="munit">per sheet</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>48.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Sep 15</div></div>
+
+    <div class="mcat">Concrete &amp; site</div>
+    <div class="mrow"><div class="mname">Ready-Mix Concrete</div><div class="munit">per yard</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>168.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mflag stale">stale</span></div><div class="mdate">Apr 3</div></div>
+    <div class="mrow"><div class="mname">Gravel Base</div><div class="munit">per ton</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>42.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Oct 10</div></div>
+    <div class="mrow"><div class="mname">Rebar #4</div><div class="munit">per lft</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>1.15</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Oct 10</div></div>
+
+    <div class="mcat">Finishes</div>
+    <div class="mrow"><div class="mname">Commercial Paint</div><div class="munit">per gal</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>38.00</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span></div><div class="mdate">Nov 2</div></div>
+    <div class="mrow"><div class="mname">Drywall (4&times;8 sheet)</div><div class="munit">per sheet</div><div class="mprice"><span class="pedit"><span class="ps">$</span><span class="pv" contenteditable>16.50</span><svg class="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="mflag up">up</span></div><div class="mdate">Nov 20</div></div>
+  </div>
+
+  <div class="foot-note">Update a price once and it flows to every estimate across all your trades &mdash; with history, so you always see what moved.</div>
+</div>
+
+<div class="view" id="clients">
+  <h2 class="sec">Clients</h2>
+  <div class="jcard e-won" data-job>
+    <div class="jcard-top"><div><div class="client">Apex Realty Group</div><div class="meta">3 jobs &middot; $268k lifetime &middot; Morristown</div></div><div class="amt">&#9733;</div></div>
+    <div class="foot"><span class="chip c-blue">Repeat client</span><span class="chip c-gray">1 active</span></div>
+  </div>
+  <div class="jcard e-done" data-job>
+    <div class="jcard-top"><div><div class="client">Johnson Residence</div><div class="meta">2 jobs &middot; $37k lifetime &middot; Sayreville</div></div><div class="amt"></div></div>
+    <div class="foot"><span class="chip c-green">Residential</span><span class="chip c-gold">Quote pending</span></div>
+  </div>
+  <div class="jcard e-lead" data-job>
+    <div class="jcard-top"><div><div class="client">Garcia Family</div><div class="meta">1 job &middot; $32k &middot; Cranbury</div></div><div class="amt"></div></div>
+    <div class="foot"><span class="chip c-green">Residential</span></div>
+  </div>
+  <div class="foot-note">A real version pulls every client's jobs, quotes, invoices and messages into one record.</div>
+</div>
+
+    </div>
+  </div>
+
+<script>
+  function show(v){
+    document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id===v));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+
+  function filterStage(stage){
+    document.querySelectorAll('.st').forEach(t=>t.classList.toggle('on',t.dataset.stage===stage));
+    document.querySelectorAll('.stage[data-stage]').forEach(s=>{
+      s.classList.toggle('hide', stage!=='all' && s.dataset.stage!==stage);
+    });
+  }
+  document.querySelectorAll('.st').forEach(b=>b.addEventListener('click',()=>filterStage(b.dataset.stage)));
+  document.querySelectorAll('[data-job]').forEach(c=>c.addEventListener('click',()=>show('job')));
+  document.querySelectorAll('.thread-tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.thread-tab').forEach(x=>x.classList.toggle('on',x===t));
+    document.getElementById('th-int').hidden = t.dataset.th!=='int';
+    document.getElementById('th-cli').hidden = t.dataset.th!=='cli';
+  }));
+  document.querySelectorAll('.cmt-in button').forEach(b=>b.addEventListener('click',()=>{
+    const i=b.previousElementSibling; if(i.value.trim()){i.value='';i.placeholder='(demo — not sent)';}
+  }));
+
+  document.querySelectorAll('.pv').forEach(pv=>{
+    const box=pv.closest('.pedit');
+    pv.addEventListener('focus',()=>{
+      box.classList.add('editing');
+      const r=document.createRange(); r.selectNodeContents(pv);
+      const s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+    pv.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); pv.blur();} });
+    pv.addEventListener('blur',()=>{
+      box.classList.remove('editing');
+      let n=parseFloat(pv.textContent.replace(/[^0-9.]/g,''));
+      if(!isNaN(n)) pv.textContent=n.toFixed(2);
+      const row=box.closest('.mrow');
+      const date=row.querySelector('.mdate'); if(date) date.textContent='Today';
+      row.querySelectorAll('.mflag').forEach(f=>f.remove());
+      const mp=box.parentElement;
+      if(!mp.querySelector('.psaved')){
+        const s=document.createElement('span'); s.className='psaved'; s.textContent='saved';
+        mp.appendChild(s); setTimeout(()=>s.remove(),1600);
+      }
+    });
+  });
+  document.querySelector('.mat-btn')?.addEventListener('click',function(){
+    this.textContent='Demo — connect a supplier list';
+    setTimeout(()=>{this.innerHTML='&#8681; Import list';},1800);
+  });
+</script>
+</body></html>
