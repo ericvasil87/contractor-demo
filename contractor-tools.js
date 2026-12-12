@@ -359,3 +359,86 @@ async function logCommunication(workerUrl, recordId, existingLog, entry) {
     });
   } catch (e) { console.warn('Communication log failed:', e); }
 }
+
+
+// ── CSV PRICE IMPORT ────────────────────────────────────────────────────────
+// Reads a CSV of the contractor's existing prices and matches each row to the
+// app's price fields by name, then saves them under the estimator's prefix.
+// Expected CSV: two columns — item name, price. A header row is auto-detected
+// and skipped. Extra columns are ignored.
+
+// Parse CSV text into rows of cells (handles quoted fields and commas).
+function parseCSV(text) {
+  var rows = [];
+  var row = [];
+  var cell = '';
+  var inQuotes = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r') { /* ignore */ }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+}
+
+// Normalize a name for fuzzy matching: lowercase, strip non-letters/numbers.
+function normalizeName(s) {
+  return (s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+// Extract the first number from a string like "$12.50" or "12.50/sqft".
+function extractPrice(s) {
+  if (s == null) return null;
+  var m = String(s).replace(/,/g, '').match(/[\d.]+/);
+  return m ? parseFloat(m[0]) : null;
+}
+
+// fieldMap: array of {id, names:[...aliases]} the importer can match against.
+// prefix: localStorage prefix, e.g. 'mason_price_'.
+// Returns {matched:[{id,name,price}], unmatched:[{name,price}]}
+function importPricesFromCSV(csvText, fieldMap, prefix) {
+  var rows = parseCSV(csvText);
+  if (!rows.length) return { matched: [], unmatched: [] };
+
+  // Detect and skip a header row (if second cell of row 0 isn't a number)
+  var start = 0;
+  if (rows[0].length >= 2 && extractPrice(rows[0][1]) === null) start = 1;
+
+  // Build a lookup of normalized alias -> field id
+  var lookup = {};
+  fieldMap.forEach(function (f) {
+    f.names.forEach(function (n) { lookup[normalizeName(n)] = f.id; });
+  });
+
+  var matched = [], unmatched = [];
+  for (var i = start; i < rows.length; i++) {
+    var name = (rows[i][0] || '').trim();
+    var price = extractPrice(rows[i][1]);
+    if (!name || price === null) continue;
+    var norm = normalizeName(name);
+    var id = lookup[norm];
+    // If no exact normalized match, try a contains match
+    if (!id) {
+      for (var key in lookup) {
+        if (key && (key.indexOf(norm) !== -1 || norm.indexOf(key) !== -1)) { id = lookup[key]; break; }
+      }
+    }
+    if (id) {
+      localStorage.setItem(prefix + id, String(price));
+      matched.push({ id: id, name: name, price: price });
+    } else {
+      unmatched.push({ name: name, price: price });
+    }
+  }
+  return { matched: matched, unmatched: unmatched };
+}

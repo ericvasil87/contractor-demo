@@ -4,17 +4,17 @@
 <script src="gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#0E1A2B">
+<meta name="theme-color" content="#273240">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ContractorAI">
 <link rel="manifest" href="manifest.json">
 <title>Residential Estimator</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{--ink:#0E1A2B;--ink2:#1C2E45;--signal:#2563EB;--signal-s:#EAF1FF;--gold:#E8A33D;--gold-dk:#B9781F;--gold-s:#FDF3E2;--canvas:#EEF1F6;--surface:#FFFFFF;--num:'Space Grotesk',sans-serif;--shadow-sm:0 1px 2px rgba(14,26,43,.06);--shadow:0 4px 16px rgba(14,26,43,.08);--shadow-lg:0 12px 40px rgba(14,26,43,.14);--blue:#1E40AF;--blue2:#2563EB;--blue3:#DBEAFE;--blue4:#EFF6FF;--gray:#EEF1F6;--gray2:#F1F5F9;--border:#E4E9F0;--text:#0E1A2B;--text2:#5A6B82;--text3:#9AA7B8;--green:#15803D;--green2:#DCFCE7;--red:#B91C1C;--redbg:#FEE2E2;--yellow:#92670A;--ybg:#FEF3C7;--white:#fff}
-  body{font-family:'DM Sans',sans-serif;background:var(--gray);color:var(--text);min-height:100vh;padding-bottom:40px}
+  :root{--ink:#273240;--ink2:#323f4e;--signal:#E4641B;--signal-s:#FCEEE4;--gold:#E4641B;--gold-dk:#BF4F12;--gold-s:#FCEEE4;--canvas:#F3F1ED;--surface:#FFFFFF;--num:'Space Grotesk',sans-serif;--body:'Inter','DM Sans',sans-serif;--shadow-sm:0 1px 2px rgba(39,50,64,.05);--shadow:0 6px 18px -6px rgba(39,50,64,.14);--shadow-lg:0 14px 44px -12px rgba(39,50,64,.22);--blue:#2F5A78;--blue2:#2F5A78;--blue3:#E7EEF3;--blue4:#E7EEF3;--gray:#F3F1ED;--gray2:#FAF8F4;--border:#E6E2DB;--text:#232A31;--text2:#5B6671;--text3:#959DA6;--green:#3C7A42;--green2:#E9F1E6;--red:#C0452F;--redbg:#F7E9E5;--yellow:#A9741B;--ybg:#F6EDD8;--white:#fff}
+  body{font-family:var(--body);background:var(--gray);color:var(--text);min-height:100vh;padding-bottom:40px}
   .app-header{background:var(--ink);padding:16px 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between}
   .app-header h1{font-size:18px;font-weight:700;color:#fff}
   .app-header p{font-size:11px;color:#BFDBFE;margin-top:1px}
@@ -36,8 +36,8 @@
   .field textarea{resize:none;min-height:70px;line-height:1.5}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .btn{width:100%;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border:none;border-radius:12px;cursor:pointer;transition:transform .12s,filter .15s;-webkit-tap-highlight-color:transparent}.btn:active{transform:scale(.98)}
-  .btn-primary{background:var(--blue2);color:white}
-  .btn-primary:active{background:var(--blue);transform:scale(.98)}
+  .btn-primary{background:var(--gold);color:white}
+  .btn-primary:active{background:var(--gold-dk);transform:scale(.98)}
   .btn-secondary{background:var(--white);border:1.5px solid var(--border);color:var(--text2);margin-bottom:8px}
   .btn-dark{background:var(--text);color:white}
   .btn-green{background:var(--green);color:white}
