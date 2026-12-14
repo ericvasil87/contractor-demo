@@ -349,7 +349,7 @@ function buildPricingString(){
   return lines.length>0?lines.join('\n'):'- Use realistic NJ 2025 residential rates';
 }
 
-async function callClaude(prompt,tokens){const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:tokens,messages:[{role:'user',content:prompt}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.content[0].text}
+async function callClaude(prompt,tokens){const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:tokens,messages:[{role:'user',content:prompt}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.content[0].text}
 
 function buildPrompt(){
   const selected=getSelectedJobTypes();const jobLabel=selected.length>0?selected.join(' + '):'General Renovation';

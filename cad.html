@@ -323,7 +323,7 @@ Reason should be one short plain sentence, no special characters.` }
     const detectResp = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 100, messages: detectMessages })
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 100, messages: detectMessages })
     });
     const detectData = await detectResp.json();
     const detectText = detectData.content[0].text;
@@ -436,7 +436,7 @@ IMPORTANT: Replace all values above with accurate values from the actual drawing
     const resp = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 3000, messages })
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 3000, messages })
     });
     const data = await resp.json();
     if (data.error) throw new Error(data.error.message);
